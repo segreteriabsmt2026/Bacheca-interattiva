@@ -1,0 +1,6 @@
+{
+  "name": "BSMT Coordinatore Didattico Virtuale",
+  "description": "Piattaforma di coordinamento didattico e comunicazione interna per la Bernstein School of Musical Theater (BSMT) di Bologna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
