@@ -256,6 +256,12 @@ export default function App() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    if (userRole !== "Segreteria" && (activeTab === "sandbox" || activeTab === "whitelist")) {
+      setActiveTab("bacheca");
+    }
+  }, [userRole, activeTab]);
+
   const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
     setToast({ message, type });
     setTimeout(() => {
@@ -862,15 +868,12 @@ export default function App() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-sans text-base md:text-lg font-semibold tracking-tight text-white">
-                  Motore Intelligente & Co-Coordinatore Didattico
+                <h1 className="font-sans text-base md:text-lg font-extrabold tracking-tight text-white uppercase">
+                  BACHECA VIRTUALE INTERATTIVA
                 </h1>
-                <span className="text-[9px] bg-white/20 text-white font-mono px-2 py-0.5 rounded uppercase tracking-wider hidden md:inline">
-                  Bologna
-                </span>
               </div>
-              <p className="text-[10px] text-white/80 uppercase tracking-widest font-mono mt-0.5">
-                Bernstein School of Musical Theater
+              <p className="text-[11px] text-white/90 font-medium mt-0.5">
+                The Bernstein School of Musical Theater - Bologna
               </p>
             </div>
           </div>
@@ -896,13 +899,7 @@ export default function App() {
               </div>
             </div>
 
-            <button
-              onClick={resetDemoData}
-              title="Ripristina dati demo"
-              className="bg-white/10 hover:bg-white/20 p-2 rounded-lg border border-white/10 text-white transition"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
+            {/* Reset data button removed */}
           </div>
         </div>
       </header>
@@ -946,20 +943,22 @@ export default function App() {
               Sezioni Console
             </div>
             
-            <button
-              onClick={() => setActiveTab("sandbox")}
-              className={`flex items-center gap-3 px-4 py-3.5 text-left text-sm font-medium transition border-l-4 ${
-                activeTab === "sandbox"
-                  ? "bg-slate-50/50 text-bsmt-red border-bsmt-red"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-transparent"
-              }`}
-            >
-              <Cpu className={`w-4 h-4 ${activeTab === "sandbox" ? "text-bsmt-red" : "text-slate-400"}`} />
-              <div className="flex-1">
-                <div className="font-semibold">Motore Sandbox</div>
-                <div className="text-[10px] text-slate-400 font-normal">Test dei 4 Task con AI</div>
-              </div>
-            </button>
+            {userRole === "Segreteria" && (
+              <button
+                onClick={() => setActiveTab("sandbox")}
+                className={`flex items-center gap-3 px-4 py-3.5 text-left text-sm font-medium transition border-l-4 ${
+                  activeTab === "sandbox"
+                    ? "bg-slate-50/50 text-bsmt-red border-bsmt-red"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-transparent"
+                }`}
+              >
+                <Cpu className={`w-4 h-4 ${activeTab === "sandbox" ? "text-bsmt-red" : "text-slate-400"}`} />
+                <div className="flex-1">
+                  <div className="font-semibold">Motore Sandbox</div>
+                  <div className="text-[10px] text-slate-400 font-normal">Test dei 4 Task con AI</div>
+                </div>
+              </button>
+            )}
 
             <button
               onClick={() => setActiveTab("bacheca")}
@@ -1020,32 +1019,25 @@ export default function App() {
               </div>
             </button>
 
-            <button
-              onClick={() => setActiveTab("whitelist")}
-              className={`flex items-center gap-3 px-4 py-3.5 text-left text-sm font-medium transition border-l-4 ${
-                activeTab === "whitelist"
-                  ? "bg-slate-50/50 text-bsmt-red border-bsmt-red"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-transparent"
-              }`}
-            >
-              <Users className={`w-4 h-4 ${activeTab === "whitelist" ? "text-bsmt-red" : "text-slate-400"}`} />
-              <div className="flex-1">
-                <div className="font-semibold">Student Whitelist</div>
-                <div className="text-[10px] text-slate-400 font-normal">Sicurezza e Accesso @bsmt.it</div>
-              </div>
-            </button>
+            {userRole === "Segreteria" && (
+              <button
+                onClick={() => setActiveTab("whitelist")}
+                className={`flex items-center gap-3 px-4 py-3.5 text-left text-sm font-medium transition border-l-4 ${
+                  activeTab === "whitelist"
+                    ? "bg-slate-50/50 text-bsmt-red border-bsmt-red"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-transparent"
+                }`}
+              >
+                <Users className={`w-4 h-4 ${activeTab === "whitelist" ? "text-bsmt-red" : "text-slate-400"}`} />
+                <div className="flex-1">
+                  <div className="font-semibold">Student Whitelist</div>
+                  <div className="text-[10px] text-slate-400 font-normal">Sicurezza e Accesso @bsmt.it</div>
+                </div>
+              </button>
+            )}
           </nav>
 
-          {/* Quick Info Box on Rules */}
-          <div className="bg-slate-900 text-slate-300 p-4 rounded-xl border border-slate-800 shadow-[0_4px_12px_rgba(0,0,0,0.1)] flex flex-col gap-2 font-mono" id="sidebar-rules-box">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] text-emerald-400 font-bold tracking-wider">CONFIG_SICUREZZA</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            </div>
-            <p className="text-[11px] leading-relaxed text-slate-300 font-light">
-              La piattaforma attua un controllo <strong className="text-white">Whitelist</strong> rigido per la privacy accademica. Solo le mail approvate e dotate di suffisso accademico possono accedere alla chat interna e ai canali di tutorato.
-            </p>
-          </div>
+          {/* Quick Info Box removed */}
 
         </div>
 
@@ -1783,9 +1775,6 @@ export default function App() {
                       <h2 className="font-sans text-lg font-bold text-slate-800 flex items-center gap-2">
                         <MessageSquare className="w-5 h-5 text-bsmt-red" /> Canale Chat di Coordinamento Interno
                       </h2>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Questo canale simula la chat di classe. Il "Motore Intelligente" monitora i messaggi in background (Task 3): approva/rifiuta i messaggi e intercetta automaticamente le variazioni orarie dei docenti!
-                      </p>
                     </div>
 
                     <div className="bg-red-50 border border-red-100/50 rounded-lg px-3 py-1.5 text-[11px] text-bsmt-red flex items-center gap-1.5 h-fit font-semibold">
@@ -1960,21 +1949,7 @@ export default function App() {
 
                   </div>
 
-                  {/* Suggestion for Chat */}
-                  <div className="bg-slate-50 border border-slate-200/60 p-4 rounded-lg flex items-start gap-2.5">
-                    <Info className="w-4 h-4 text-bsmt-red shrink-0 mt-0.5" />
-                    <div className="text-xs text-slate-500 leading-relaxed">
-                      <strong>Esempi divertenti da testare nella chat:</strong>
-                      <ul className="list-disc ml-4 mt-1.5 flex flex-col gap-1 text-[11px]">
-                        <li>
-                          <em>"Sposto la lezione di canto di Marco Rossi di domani mattina alle 15:30 in Aula 3."</em> &rarr; (Rileverà la modifica e apparirà l'alert della segreteria per pubblicarla in Bacheca!)
-                        </li>
-                        <li>
-                          <em>"Ma che cazzo, il pianoforte dell'aula 4 ha un tasto rotto, risolvete!"</em> &rarr; (Il moderatore AI rifiuterà il messaggio, spiegandone il motivo e proteggendo il tono del canale!)
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
+                  {/* Suggestion for Chat removed */}
 
                 </motion.div>
               )}
@@ -1997,7 +1972,7 @@ export default function App() {
                         Calendario Didattico Accademico A.A. 2026/2027
                       </h2>
                       <p className="text-xs text-slate-500 mt-1">
-                        Questa bacheca mostra i dati fissi strutturati inseriti nel sistema. Il Tutor FAQ (Task 2) risponde interrogando rigorosamente questa base dati.
+                        Questa bacheca mostra i dati fissi strutturati inseriti nel sistema.
                       </p>
                     </div>
                   </div>
@@ -2256,15 +2231,7 @@ export default function App() {
                         </div>
                       </div>
 
-                      {/* Rule block */}
-                      <div className="bg-slate-900 text-slate-200 p-4 rounded-xl border border-slate-850 shadow-sm">
-                        <h4 className="font-bold text-amber-400 text-xs uppercase tracking-wider font-mono flex items-center gap-1">
-                          <Shield className="w-3.5 h-3.5" /> Vincolo Dominio Privato
-                        </h4>
-                        <p className="text-xs text-slate-400 leading-relaxed mt-2 font-light">
-                          Per ragioni di cyber-safety e per evitare l'intrusione di utenti esterni, la piattaforma respinge automaticamente l'inserimento o la registrazione di caselle e-mail commerciali di tipo Gmail, Hotmail, Yahoo, ecc. L'accesso è blindato.
-                        </p>
-                      </div>
+                      {/* Rule block removed */}
 
                     </div>
 
@@ -2632,15 +2599,9 @@ export default function App() {
       <footer className="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-auto" id="bsmt-footer">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-sans text-sm font-bold text-slate-200">BSMT Bologna</span>
+            <span className="font-sans text-sm font-bold text-slate-200">BSMT</span>
             <span className="text-slate-700">|</span>
-            <span>Ufficio Coordinamento Didattico Virtuale &copy; 2026/2027</span>
-          </div>
-
-          <div className="flex items-center gap-4 text-slate-500 font-mono text-[10px]">
-            <span>STRETTO CONTROLLO PRIVACY</span>
-            <span>•</span>
-            <span>ACCESSO RISERVATO ACCADEMICO</span>
+            <span>email. info@bsmt.it - tel. 0513140192</span>
           </div>
         </div>
       </footer>
