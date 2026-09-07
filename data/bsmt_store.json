@@ -1,6 +1,11 @@
 {
   "whitelist": [
     {
+      "email": "test@bsmt.it",
+      "canChat": true,
+      "categoria": "1°A"
+    },
+    {
       "email": "direzione@bsmt.it",
       "canChat": true,
       "categoria": "Segreteria"
@@ -226,36 +231,36 @@
   "chatMessages": [
     {
       "id": "msg_1",
-      "mittente": "elena.bianchi@bsmt.it",
-      "nome": "Prof.ssa Elena Bianchi",
+      "mittente": "mario.rossi@bsmt.it",
+      "nome": "Mario Rossi",
       "ruolo": "Docente",
-      "orario": "09:15",
-      "testo": "Buongiorno a tutti, ricordo che le lezioni iniziano regolarmente il 14 settembre 2026. Prepariamo le scarpette!",
+      "orario": "09:30",
+      "testo": "Buongiorno a tutti, ricordo che per la lezione di Recitazione di giovedì lavoreremo sui monologhi di Shakespeare.",
       "approvato": true,
       "motivoRejection": "",
-      "canale": "Docente"
+      "canale": "Docenti"
     },
     {
       "id": "msg_2",
       "mittente": "studente.musical@bsmt.it",
-      "nome": "Marco Verdi (1° Anno)",
+      "nome": "Allievo 1° Anno",
       "ruolo": "Allievo",
-      "orario": "10:30",
-      "testo": "Scusate ma l'Aula 4 ha il pianoforte? E possiamo fare danza classica lì dentro?",
+      "orario": "10:15",
+      "testo": "Gentile Direzione, vorrei sapere se per l audizione di fine anno sono ammessi anche brani inediti.",
       "approvato": true,
       "motivoRejection": "",
-      "canale": "1°A"
+      "canale": "Allievi"
     },
     {
       "id": "msg_3",
-      "mittente": "segreteria@bsmt.it",
-      "nome": "Segreteria BSMT",
-      "ruolo": "Segreteria",
-      "orario": "10:45",
-      "testo": "Ciao Marco! Sì, tutte e 6 le aule hanno il pianoforte. Però l'Aula 4 è specifica per Tip Tap e non è idonea per danza classica.",
+      "mittente": "elena.bianchi@bsmt.it",
+      "nome": "Elena Bianchi",
+      "ruolo": "Docente",
+      "orario": "11:00",
+      "testo": "Segnalo che la lezione di Canto Corale di venerdì 18 si terrà in Sala Concerti e non in Aula 2.",
       "approvato": true,
       "motivoRejection": "",
-      "canale": "1°A"
+      "canale": "Docenti"
     }
   ],
   "detectedModifications": [
@@ -288,7 +293,7 @@
     },
     {
       "id": "kc_3",
-      "titolo": "Sessione d'Esame",
+      "titolo": "Sessione d Esame",
       "periodo": "27 Aprile 2027 — 07 Maggio 2027",
       "nota": "Verifiche finali pratiche e teoriche",
       "tipo": "chiave"
@@ -297,7 +302,7 @@
       "id": "kc_4",
       "titolo": "Prove & Spettacolo Finale",
       "periodo": "10 Maggio 2027 — 27 Giugno 2027",
-      "nota": "Periodo interamente dedicato all'allestimento",
+      "nota": "Periodo interamente dedicato all allestimento",
       "tipo": "chiave"
     },
     {

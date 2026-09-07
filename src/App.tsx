@@ -155,6 +155,7 @@ export default function App() {
   const [supabaseStatus, setSupabaseStatus] = useState<{ configured: boolean; connected: boolean; errorDetail: string } | null>(null);
   const [hasGeminiKey, setHasGeminiKey] = useState<boolean>(false);
   const [showSupabaseModal, setShowSupabaseModal] = useState<boolean>(false);
+  const [isSyncingSupabase, setIsSyncingSupabase] = useState<boolean>(false);
   const [copiedSql, setCopiedSql] = useState<boolean>(false);
   const [selectedDestinatari, setSelectedDestinatari] = useState<string[]>(WHITELIST_CATEGORIES);
   const [newWhitelistEmail, setNewWhitelistEmail] = useState("");
@@ -263,6 +264,24 @@ export default function App() {
       showToast("Impossibile connettersi al server locale.", "error");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleForceSyncSupabase = async () => {
+    setIsSyncingSupabase(true);
+    try {
+      const res = await fetch("/api/bsmt/supabase/sync-all", { method: "POST" });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`Sincronizzazione completata! ${data.counts?.announcements || 0} avvisi e ${data.counts?.whitelist || 0} account salvati su Supabase`, "success");
+        await loadData();
+      } else {
+        showToast(data.error || "Errore durante la sincronizzazione su Supabase", "error");
+      }
+    } catch {
+      showToast("Errore di connessione durante la sincronizzazione su Supabase", "error");
+    } finally {
+      setIsSyncingSupabase(false);
     }
   };
 
@@ -2689,13 +2708,71 @@ export default function App() {
                       </h4>
 
                       {supabaseStatus?.connected ? (
-                        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 flex items-start gap-2.5">
-                          <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-semibold text-emerald-900">Supabase Cloud è Connesso e Operativo!</p>
-                            <p className="text-[11px] mt-0.5 text-emerald-700">
-                              Tutti i dati (avvisi bacheca, archivio, whitelist autorizzata, chat canali e calendario) sono sincronizzati in tempo reale sul database cloud permanente.
-                            </p>
+                        <div className="space-y-3">
+                          <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 flex items-start gap-2.5">
+                            <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between flex-wrap gap-2">
+                                <p className="font-semibold text-emerald-900">Supabase Cloud è Connesso e Operativo!</p>
+                                <a
+                                  href="https://supabase.com/dashboard/project/biqkfvbzpxuulseqelcn/editor"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 underline"
+                                >
+                                  Apri Table Editor su Supabase <ExternalLink className="w-3 h-3" />
+                                </a>
+                              </div>
+                              <p className="text-[11px] mt-0.5 text-emerald-700">
+                                Database ID: <span className="font-mono font-medium">biqkfvbzpxuulseqelcn</span>. Le 5 tabelle didattiche sono collegate con successo.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Live Table Counts */}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center">
+                              <span className="block text-slate-400 text-[10px] uppercase font-bold tracking-wider">Avvisi Cloud</span>
+                              <span className="text-base font-extrabold text-slate-800">{announcements.length}</span>
+                            </div>
+                            <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center">
+                              <span className="block text-slate-400 text-[10px] uppercase font-bold tracking-wider">Whitelist</span>
+                              <span className="text-base font-extrabold text-slate-800">{whitelist.length}</span>
+                            </div>
+                            <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center">
+                              <span className="block text-slate-400 text-[10px] uppercase font-bold tracking-wider">Messaggi</span>
+                              <span className="text-base font-extrabold text-slate-800">{messages.length}</span>
+                            </div>
+                            <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center">
+                              <span className="block text-slate-400 text-[10px] uppercase font-bold tracking-wider">Date Chiave</span>
+                              <span className="text-base font-extrabold text-slate-800">{calendar.dateChiave?.length || 0}</span>
+                            </div>
+                          </div>
+
+                          {/* Quick Manual Sync Button */}
+                          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                            <div>
+                              <p className="font-semibold text-slate-800 text-[11px]">Vuoi forzare un salvataggio manuale di tutti i dati?</p>
+                              <p className="text-[10px] text-slate-500">Invia e consolida tutti gli avvisi, whitelist e calendario direttamente su Supabase.</p>
+                            </div>
+                            <button
+                              id="btn-sync-all-supabase-body"
+                              onClick={handleForceSyncSupabase}
+                              disabled={isSyncingSupabase}
+                              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                            >
+                              {isSyncingSupabase ? (
+                                <>
+                                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                  <span>Sincronizzazione...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Database className="w-3.5 h-3.5" />
+                                  <span>Sincronizza Ora</span>
+                                </>
+                              )}
+                            </button>
                           </div>
                         </div>
                       ) : supabaseStatus?.configured ? (

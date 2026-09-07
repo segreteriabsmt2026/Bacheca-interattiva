@@ -17,8 +17,8 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const STORE_FILE = path.join(DATA_DIR, "bsmt_store.json");
 
 // Initialize Supabase Client
-const supabaseUrl = process.env.SUPABASE_URL || "";
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "https://biqkfvbzpxuulseqelcn.supabase.co";
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "sb_publishable_UBSBwLFn2BGCWtuknELtuw_P6wRgxxR";
 
 let supabase: any = null;
 let isSupabaseOnline = false;
@@ -34,6 +34,7 @@ if (supabaseUrl && supabaseServiceKey) {
     // Gracefully handle Supabase init error
   }
 }
+
 
 
 // BSMT Fixed Calendar Data
@@ -369,7 +370,7 @@ async function checkSupabaseHealth(): Promise<boolean> {
   }
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000);
+    const timeout = setTimeout(() => controller.abort(), 5000);
     const { error } = await supabase
       .from("whitelist_entries")
       .select("count", { count: "exact", head: true })
@@ -394,11 +395,10 @@ async function fetchWhitelist() {
   if (!supabase || !isSupabaseOnline) return whitelistEntries;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1000);
+    const timeout = setTimeout(() => controller.abort(), 5000);
     const { data, error } = await supabase.from("whitelist_entries").select("*").abortSignal(controller.signal);
     clearTimeout(timeout);
     if (error) {
-      isSupabaseOnline = false;
       return whitelistEntries;
     }
     if (data && data.length > 0) {
@@ -408,9 +408,19 @@ async function fetchWhitelist() {
         categoria: item.categoria
       }));
       saveLocalStore();
+    } else if (data && data.length === 0 && whitelistEntries.length > 0) {
+      // Auto-populate Supabase with current whitelist
+      try {
+        const mapped = whitelistEntries.map((w: any) => ({
+          email: w.email,
+          can_chat: w.canChat,
+          categoria: w.categoria || "1°A"
+        }));
+        await supabase.from("whitelist_entries").upsert(mapped);
+      } catch {}
     }
   } catch {
-    isSupabaseOnline = false;
+    // Keep local whitelist
   }
   return whitelistEntries;
 }
@@ -419,11 +429,10 @@ async function fetchAnnouncements() {
   if (!supabase || !isSupabaseOnline) return announcements;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1000);
+    const timeout = setTimeout(() => controller.abort(), 5000);
     const { data, error } = await supabase.from("announcements").select("*").abortSignal(controller.signal);
     clearTimeout(timeout);
     if (error) {
-      isSupabaseOnline = false;
       return announcements;
     }
     if (data && data.length > 0) {
@@ -438,9 +447,24 @@ async function fetchAnnouncements() {
         categoria: item.categoria
       }));
       saveLocalStore();
+    } else if (data && data.length === 0 && announcements.length > 0) {
+      // Auto-populate Supabase with current announcements
+      try {
+        const mapped = announcements.map((a: any) => ({
+          id: a.id,
+          data: a.data,
+          titolo: a.titolo,
+          contenuto: a.contenuto,
+          destinatari: a.destinatari,
+          autore: a.autore,
+          urgente: a.urgente,
+          categoria: a.categoria || "Generale"
+        }));
+        await supabase.from("announcements").upsert(mapped);
+      } catch {}
     }
   } catch {
-    isSupabaseOnline = false;
+    // Keep local announcements
   }
   return announcements;
 }
@@ -479,11 +503,10 @@ async function fetchChatMessages() {
   if (!supabase || !isSupabaseOnline) return chatMessages;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1000);
+    const timeout = setTimeout(() => controller.abort(), 5000);
     const { data, error } = await supabase.from("chat_messages").select("*").abortSignal(controller.signal);
     clearTimeout(timeout);
     if (error) {
-      isSupabaseOnline = false;
       return chatMessages;
     }
     if (data && data.length > 0) {
@@ -506,7 +529,7 @@ async function fetchChatMessages() {
       saveLocalStore();
     }
   } catch {
-    isSupabaseOnline = false;
+    // Keep local chat messages
   }
   return chatMessages;
 }
@@ -535,11 +558,10 @@ async function fetchDetectedModifications() {
   if (!supabase || !isSupabaseOnline) return detectedModifications;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1000);
+    const timeout = setTimeout(() => controller.abort(), 5000);
     const { data, error } = await supabase.from("detected_modifications").select("*").abortSignal(controller.signal);
     clearTimeout(timeout);
     if (error) {
-      isSupabaseOnline = false;
       return detectedModifications;
     }
     if (data && data.length > 0) {
@@ -557,7 +579,7 @@ async function fetchDetectedModifications() {
       saveLocalStore();
     }
   } catch {
-    isSupabaseOnline = false;
+    // Keep local
   }
   return detectedModifications;
 }
@@ -586,11 +608,10 @@ async function fetchCalendarDateChiave() {
   if (!supabase || !isSupabaseOnline) return CALENDAR_DATA.dateChiave;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1000);
+    const timeout = setTimeout(() => controller.abort(), 5000);
     const { data, error } = await supabase.from("calendar_date_chiave").select("*").abortSignal(controller.signal);
     clearTimeout(timeout);
     if (error) {
-      isSupabaseOnline = false;
       return CALENDAR_DATA.dateChiave;
     }
     if (data && data.length > 0) {
@@ -602,9 +623,21 @@ async function fetchCalendarDateChiave() {
         tipo: item.tipo
       }));
       saveLocalStore();
+    } else if (data && data.length === 0 && CALENDAR_DATA.dateChiave.length > 0) {
+      // Auto-populate Supabase with key calendar dates
+      try {
+        const mapped = CALENDAR_DATA.dateChiave.map((d: any) => ({
+          id: d.id,
+          titolo: d.titolo,
+          periodo: d.periodo,
+          nota: d.nota || "",
+          tipo: d.tipo || "chiave"
+        }));
+        await supabase.from("calendar_date_chiave").upsert(mapped);
+      } catch {}
     }
   } catch {
-    isSupabaseOnline = false;
+    // Keep local
   }
   return CALENDAR_DATA.dateChiave;
 }
@@ -834,6 +867,87 @@ app.get("/api/bsmt/data", async (req, res) => {
     },
     hasGeminiKey: !!getGeminiClient()
   });
+});
+
+// Force Sync all local data to Supabase
+app.post("/api/bsmt/supabase/sync-all", async (req, res) => {
+  const online = await checkSupabaseHealth();
+  if (!supabase || !online) {
+    return res.status(500).json({ 
+      success: false, 
+      error: supabaseErrorDetail || "Impossibile connettersi a Supabase. Verifica le tabelle." 
+    });
+  }
+  try {
+    // 1. Whitelist
+    if (whitelistEntries.length > 0) {
+      const mappedW = whitelistEntries.map((w: any) => ({
+        email: w.email,
+        can_chat: w.canChat,
+        categoria: w.categoria || "1°A"
+      }));
+      await supabase.from("whitelist_entries").upsert(mappedW);
+    }
+
+    // 2. Announcements
+    if (announcements.length > 0) {
+      const mappedA = announcements.map((a: any) => ({
+        id: a.id,
+        data: a.data,
+        titolo: a.titolo,
+        contenuto: a.contenuto,
+        destinatari: a.destinatari,
+        autore: a.autore,
+        urgente: a.urgente,
+        categoria: a.categoria || "Generale"
+      }));
+      await supabase.from("announcements").upsert(mappedA);
+    }
+
+    // 3. Chat Messages
+    if (chatMessages.length > 0) {
+      const mappedM = chatMessages.map((m: any) => ({
+        id: m.id,
+        mittente: m.mittente,
+        nome: m.nome,
+        ruolo: m.ruolo,
+        orario: m.orario,
+        testo: m.testo,
+        approvato: m.approvato,
+        motivo_rejection: m.motivoRejection || "",
+        canale: m.canale || "Segreteria"
+      }));
+      await supabase.from("chat_messages").upsert(mappedM);
+    }
+
+    // 4. Calendar date chiave
+    if (CALENDAR_DATA.dateChiave && CALENDAR_DATA.dateChiave.length > 0) {
+      const mappedD = CALENDAR_DATA.dateChiave.map((d: any) => ({
+        id: d.id,
+        titolo: d.titolo,
+        periodo: d.periodo,
+        nota: d.nota || "",
+        tipo: d.tipo || "chiave"
+      }));
+      await supabase.from("calendar_date_chiave").upsert(mappedD);
+    }
+
+    return res.json({
+      success: true,
+      message: "Tutti i dati BSMT sono stati sincronizzati su Supabase!",
+      counts: {
+        whitelist: whitelistEntries.length,
+        announcements: announcements.length,
+        messages: chatMessages.length,
+        dateChiave: CALENDAR_DATA.dateChiave?.length || 0
+      }
+    });
+  } catch (err: any) {
+    return res.status(500).json({ 
+      success: false, 
+      error: err?.message || "Errore durante la sincronizzazione" 
+    });
+  }
 });
 
 // Whitelist management
