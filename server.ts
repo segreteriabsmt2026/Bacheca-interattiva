@@ -360,11 +360,16 @@ function saveLocalStore() {
   }
 }
 
+let supabaseErrorDetail = "";
+
 async function checkSupabaseHealth(): Promise<boolean> {
-  if (!supabase) return false;
+  if (!supabase) {
+    supabaseErrorDetail = "Credenziali Supabase non configurate nelle variabili d'ambiente";
+    return false;
+  }
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1000);
+    const timeout = setTimeout(() => controller.abort(), 2000);
     const { error } = await supabase
       .from("whitelist_entries")
       .select("count", { count: "exact", head: true })
@@ -372,10 +377,13 @@ async function checkSupabaseHealth(): Promise<boolean> {
     clearTimeout(timeout);
     if (!error) {
       isSupabaseOnline = true;
+      supabaseErrorDetail = "";
       return true;
+    } else {
+      supabaseErrorDetail = error.message || error.code || "Tabelle Supabase non trovate";
     }
-  } catch {
-    // Silently handle offline/paused Supabase
+  } catch (err: any) {
+    supabaseErrorDetail = err?.message || "Timeout o errore di connessione";
   }
   isSupabaseOnline = false;
   return false;
@@ -800,6 +808,7 @@ function localFallbackTask(task: number, input: string): any {
 
 // BSMT Endpoints
 app.get("/api/bsmt/data", async (req, res) => {
+  await checkSupabaseHealth();
   const currentWhitelist = await fetchWhitelist();
   const currentAnnouncements = await fetchAnnouncements();
   const currentMessages = await fetchChatMessages();
@@ -817,7 +826,13 @@ app.get("/api/bsmt/data", async (req, res) => {
     whitelist: whitelistEntries,
     announcements: announcements,
     messages: chatMessages,
-    detectedModifications: detectedModifications
+    detectedModifications: detectedModifications,
+    supabaseStatus: {
+      configured: !!(supabaseUrl && supabaseServiceKey),
+      connected: isSupabaseOnline,
+      errorDetail: supabaseErrorDetail
+    },
+    hasGeminiKey: !!getGeminiClient()
   });
 });
 

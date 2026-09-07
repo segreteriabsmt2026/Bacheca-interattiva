@@ -89,10 +89,18 @@ export interface WhitelistEntry {
   categoria?: string;
 }
 
+export interface SupabaseStatus {
+  configured: boolean;
+  connected: boolean;
+  errorDetail: string;
+}
+
 export interface BsmtAppData {
   calendar: CalendarData;
   whitelist: WhitelistEntry[];
   announcements: Announcement[];
   messages: ChatMessage[];
   detectedModifications: DetectedModification[];
+  supabaseStatus?: SupabaseStatus;
+  hasGeminiKey?: boolean;
 }

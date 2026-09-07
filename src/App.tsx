@@ -25,10 +25,14 @@ import {
   CalendarDays,
   Edit,
   Archive,
-  Search
+  Search,
+  Database,
+  Copy,
+  ExternalLink
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { CalendarData, Announcement, ChatMessage, DetectedModification, WhitelistEntry } from "./types";
+import { BSMT_SUPABASE_SQL } from "./sqlSchema";
 
 const CATEGORY_FILTERS = [
   "Tutti",
@@ -148,6 +152,10 @@ export default function App() {
     categoria: "Generale",
     urgente: false
   });
+  const [supabaseStatus, setSupabaseStatus] = useState<{ configured: boolean; connected: boolean; errorDetail: string } | null>(null);
+  const [hasGeminiKey, setHasGeminiKey] = useState<boolean>(false);
+  const [showSupabaseModal, setShowSupabaseModal] = useState<boolean>(false);
+  const [copiedSql, setCopiedSql] = useState<boolean>(false);
   const [selectedDestinatari, setSelectedDestinatari] = useState<string[]>(WHITELIST_CATEGORIES);
   const [newWhitelistEmail, setNewWhitelistEmail] = useState("");
   const [newWhitelistCategory, setNewWhitelistCategory] = useState("1°A");
@@ -244,6 +252,12 @@ export default function App() {
         setAnnouncements(data.announcements);
         setMessages(data.messages);
         setDetectedModifications(data.detectedModifications);
+        if (data.supabaseStatus) {
+          setSupabaseStatus(data.supabaseStatus);
+        }
+        if (data.hasGeminiKey !== undefined) {
+          setHasGeminiKey(data.hasGeminiKey);
+        }
       }
     } catch (err) {
       showToast("Impossibile connettersi al server locale.", "error");
@@ -878,10 +892,50 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Supabase Status Pill */}
+            <button
+              id="btn-supabase-status"
+              onClick={() => setShowSupabaseModal(true)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border shadow-xs cursor-pointer ${
+                supabaseStatus?.connected
+                  ? "bg-emerald-500/20 text-emerald-100 border-emerald-400/40 hover:bg-emerald-500/30"
+                  : supabaseStatus?.configured
+                  ? "bg-amber-500/25 text-amber-100 border-amber-400/50 hover:bg-amber-500/35 animate-pulse"
+                  : "bg-white/10 text-white/80 border-white/15 hover:bg-white/20"
+              }`}
+              title="Clicca per visualizzare lo stato di Supabase e sincronizzazione GitHub"
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>
+                {supabaseStatus?.connected 
+                  ? "Supabase Connesso" 
+                  : supabaseStatus?.configured 
+                  ? "Supabase: Tabelle Mancanti" 
+                  : "Database Locale"}
+              </span>
+              <span className={`w-2 h-2 rounded-full ${
+                supabaseStatus?.connected 
+                  ? "bg-emerald-400" 
+                  : supabaseStatus?.configured 
+                  ? "bg-amber-400" 
+                  : "bg-slate-300"
+              }`} />
+            </button>
+
+            {/* AI Engine Status Pill */}
+            <div 
+              id="badge-ai-status"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-white/90 border border-white/15"
+              title={hasGeminiKey ? "Modello Gemini attivo" : "Motore di fallback locale integrato attivo"}
+            >
+              <Cpu className="w-3.5 h-3.5 text-white/80" />
+              <span>{hasGeminiKey ? "Gemini AI" : "AI Locale (Fallback)"}</span>
+            </div>
+
             {/* Simulation Role Selector */}
             <div className="bg-white/10 px-3 py-1.5 rounded-lg border border-white/10 text-xs flex items-center gap-2">
-              <span className="text-white/80 font-medium">Ruolo Simulato:</span>
+              <span className="text-white/80 font-medium">Ruolo:</span>
               <div className="flex gap-1">
                 {(["Segreteria", "Docente", "Allievo"] as const).map((role) => (
                   <button
@@ -898,8 +952,6 @@ export default function App() {
                 ))}
               </div>
             </div>
-
-            {/* Reset data button removed */}
           </div>
         </div>
       </header>
@@ -2585,6 +2637,189 @@ export default function App() {
                         </div>
                       </form>
                     )}
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>
+
+          {/* SUPABASE & GITHUB SYNC MODAL */}
+          <AnimatePresence>
+            {showSupabaseModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  id="supabase-status-modal"
+                  className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                >
+                  {/* Modal Header */}
+                  <div className="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200">
+                        <Database className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-slate-800 text-base">
+                          Stato Supabase Cloud & Sincronizzazione GitHub
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Diagnostica della persistenza dati e gestione del repository
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      id="btn-close-supabase-modal"
+                      onClick={() => setShowSupabaseModal(false)}
+                      className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* Modal Body */}
+                  <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs leading-relaxed text-slate-600">
+                    
+                    {/* Database Status Alert */}
+                    <div className="space-y-2">
+                      <h4 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                        <Database className="w-4 h-4 text-bsmt-red" />
+                        1. Stato del Database (Persistenza)
+                      </h4>
+
+                      {supabaseStatus?.connected ? (
+                        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 flex items-start gap-2.5">
+                          <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="font-semibold text-emerald-900">Supabase Cloud è Connesso e Operativo!</p>
+                            <p className="text-[11px] mt-0.5 text-emerald-700">
+                              Tutti i dati (avvisi bacheca, archivio, whitelist autorizzata, chat canali e calendario) sono sincronizzati in tempo reale sul database cloud permanente.
+                            </p>
+                          </div>
+                        </div>
+                      ) : supabaseStatus?.configured ? (
+                        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 flex items-start gap-2.5">
+                          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="font-semibold text-amber-950">Credenziali Configurate, ma Tabelle Mancanti su Supabase</p>
+                            <p className="text-[11px] mt-1 text-amber-800">
+                              L&apos;URL e la chiave Supabase sono stati inseriti correttamente, ma nel tuo database non sono ancora state create le tabelle necessarie.
+                            </p>
+                            {supabaseStatus?.errorDetail && (
+                              <p className="text-[11px] font-mono mt-1 bg-amber-100/70 p-1.5 rounded text-amber-900">
+                                Diagnostica: {supabaseStatus.errorDetail}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="p-3.5 bg-slate-100 border border-slate-200 rounded-lg text-slate-700 flex items-start gap-2.5">
+                          <Info className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="font-semibold text-slate-800">Modalità Locale Attiva</p>
+                            <p className="text-[11px] mt-0.5 text-slate-600">
+                              L&apos;applicazione sta salvando i dati nella memoria del server locale. Per collegare Supabase, inserisci SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY nelle variabili d&apos;ambiente.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* How to activate Supabase Tables */}
+                    {!supabaseStatus?.connected && (
+                      <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-800 text-xs uppercase tracking-wider">
+                            Come creare le tabelle su Supabase in 30 secondi:
+                          </span>
+                          <a 
+                            href="https://supabase.com/dashboard" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-bsmt-red hover:underline flex items-center gap-1 font-semibold text-[11px]"
+                          >
+                            Apri Supabase Dashboard <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+
+                        <ol className="list-decimal list-inside space-y-1 text-slate-600 text-[11px]">
+                          <li>Accedi alla tua dashboard su Supabase e seleziona il tuo progetto.</li>
+                          <li>Clicca su <strong className="text-slate-800">SQL Editor</strong> nella barra laterale sinistra.</li>
+                          <li>Incolla lo script sottostante e clicca sul pulsante verde <strong className="text-emerald-700">RUN</strong> in basso a destra.</li>
+                        </ol>
+
+                        {/* SQL Copy Box */}
+                        <div className="relative">
+                          <div className="bg-slate-900 text-slate-200 font-mono text-[10px] p-3 rounded-lg max-h-36 overflow-y-auto leading-relaxed border border-slate-800">
+                            {BSMT_SUPABASE_SQL}
+                          </div>
+                          <button
+                            id="btn-copy-supabase-sql"
+                            onClick={() => {
+                              navigator.clipboard.writeText(BSMT_SUPABASE_SQL);
+                              setCopiedSql(true);
+                              setTimeout(() => setCopiedSql(false), 3000);
+                            }}
+                            className="absolute top-2 right-2 px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded text-[11px] font-medium flex items-center gap-1.5 transition cursor-pointer backdrop-blur-xs"
+                          >
+                            {copiedSql ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <span className="text-emerald-300">Copiato!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Copia Script SQL</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* GitHub Explanation */}
+                    <div className="space-y-2 pt-2 border-t border-slate-200">
+                      <h4 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-bsmt-red" />
+                        2. Perché non hai file da sincronizzare su GitHub?
+                      </h4>
+                      <p className="text-slate-600">
+                        Google AI Studio lavora in un ambiente container isolato. Le modifiche scritte in questa chat <strong>non vengono inviate automaticamente via push</strong> al tuo account personale GitHub finché non effettui l&apos;esportazione.
+                      </p>
+                      <div className="bg-blue-50/70 border border-blue-200 p-3 rounded-lg text-blue-950 text-[11px] space-y-1.5">
+                        <p className="font-semibold text-blue-900">Per aggiornare il tuo repository GitHub:</p>
+                        <ul className="list-disc list-inside space-y-0.5 text-blue-800">
+                          <li>In alto a destra nell&apos;interfaccia di AI Studio, clicca sul menu / impostazioni.</li>
+                          <li>Scegli <strong>Export to GitHub</strong> per inviare tutti i file aggiornati al tuo branch.</li>
+                          <li>Oppure scegli <strong>Download ZIP</strong> per scaricare l&apos;intero codice sorgente aggiornato.</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  {/* Modal Footer */}
+                  <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+                    <button
+                      id="btn-recheck-supabase"
+                      onClick={() => {
+                        loadData();
+                        showToast("Verifica stato database in corso...", "info");
+                      }}
+                      className="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg transition flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      Verifica Connessione Adesso
+                    </button>
+                    <button
+                      id="btn-close-supabase-modal-footer"
+                      onClick={() => setShowSupabaseModal(false)}
+                      className="px-4 py-2 bg-bsmt-red hover:bg-bsmt-red-hover text-white text-xs font-semibold rounded-lg transition cursor-pointer"
+                    >
+                      Chiudi
+                    </button>
                   </div>
                 </motion.div>
               </div>
