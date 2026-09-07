@@ -1,0 +1,332 @@
+{
+  "whitelist": [
+    {
+      "email": "direzione@bsmt.it",
+      "canChat": true,
+      "categoria": "Segreteria"
+    },
+    {
+      "email": "segreteria@bsmt.it",
+      "canChat": true,
+      "categoria": "Segreteria"
+    },
+    {
+      "email": "mario.rossi@bsmt.it",
+      "canChat": true,
+      "categoria": "Docente"
+    },
+    {
+      "email": "elena.bianchi@bsmt.it",
+      "canChat": true,
+      "categoria": "Docente"
+    },
+    {
+      "email": "docente.danza@bsmt.it",
+      "canChat": true,
+      "categoria": "Docente"
+    },
+    {
+      "email": "studente.musical@bsmt.it",
+      "canChat": true,
+      "categoria": "1°A"
+    },
+    {
+      "email": "francesca.neri@bsmt.it",
+      "canChat": true,
+      "categoria": "2°A"
+    },
+    {
+      "email": "marco.verdi@bsmt.it",
+      "canChat": true,
+      "categoria": "1°A"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "ann_1",
+      "data": "14/07/2026",
+      "titolo": "Regola Pausa Pranzo",
+      "contenuto": "Si ricorda a tutti gli allievi che la pausa pranzo di almeno 50 minuti è obbligatoria. È fondamentale garantire il riposo tra le sessioni di danza mattutine e pomeridiane.",
+      "destinatari": "Tutti gli Allievi",
+      "autore": "Segreteria Didattica",
+      "urgente": false,
+      "categoria": "Generale"
+    },
+    {
+      "id": "ann_2",
+      "data": "12/07/2026",
+      "titolo": "Restrizione Aula 4 (Tip Tap)",
+      "contenuto": "L'Aula 4 dispone di una pavimentazione specifica per il Tip Tap. È severamente vietato svolgere lezioni di danza classica in quest'aula per preservare le scarpe e il pavimento, e viceversa.",
+      "destinatari": "Docenti e Allievi",
+      "autore": "Coordinamento Artistico",
+      "urgente": true,
+      "categoria": "Aule"
+    },
+    {
+      "id": "ann_3",
+      "data": "10/07/2026",
+      "titolo": "Inizio Anno Accademico 2026/2027",
+      "contenuto": "Le lezioni per il nuovo anno accademico inizieranno ufficialmente Lunedì 14 Settembre 2026. Gli orari delle singole classi verranno pubblicati nei primi giorni di settembre.",
+      "destinatari": "Tutti",
+      "autore": "Direzione BSMT",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_4",
+      "data": "18/07/2026",
+      "titolo": "Audizioni Spettacolo di Fine Anno",
+      "contenuto": "Sono aperte le iscrizioni alle audizioni per i ruoli principali dello spettacolo e produzione di fine anno. Preparare due brani cantati a scelta ed un monologo brillante.",
+      "destinatari": "Allievi del 2° e 3° Anno",
+      "autore": "Ufficio Produzioni BSMT",
+      "urgente": true,
+      "categoria": "Spettacoli e Produzioni"
+    },
+    {
+      "id": "ann_5",
+      "data": "17/07/2026",
+      "titolo": "Incontro conoscitivo BSMT Singers",
+      "contenuto": "Tutti i membri del coro dei BSMT Singers, e coloro interessati a farne parte, sono convocati per l'incontro preliminare con il Direttore Musicale per definire il repertorio pop/jazz di quest'anno.",
+      "destinatari": "BSMT Singers e Interessati",
+      "autore": "Coordinatore Coro",
+      "urgente": false,
+      "categoria": "BSMT Singers"
+    },
+    {
+      "id": "ann_6",
+      "data": "16/07/2026",
+      "titolo": "Masterclass di Recitazione con Ospite Internazionale",
+      "contenuto": "Siamo orgogliosi di ospitare una masterclass esclusiva con un performer d'eccezione proveniente direttamente dal West End di Londra. Dettagli iscrizioni e costi in segreteria.",
+      "destinatari": "Tutti (Allievi e Docenti)",
+      "autore": "Ufficio Eventi BSMT",
+      "urgente": false,
+      "categoria": "Attività extra ed eventi"
+    },
+    {
+      "id": "ann_7",
+      "data": "15/07/2026",
+      "titolo": "Preparazione Open Day Autunnale",
+      "contenuto": "Inizia la pianificazione per l'Open House e Open Day di presentazione dell'offerta formativa. Gli studenti del 3° anno interessati a partecipare come tutor/guide possono lasciare il proprio nominativo.",
+      "destinatari": "Allievi del 3° Anno",
+      "autore": "Direzione BSMT",
+      "urgente": false,
+      "categoria": "OpenDay/Open House"
+    },
+    {
+      "id": "ann_8",
+      "data": "08/07/2026",
+      "titolo": "Propedeutica e Preparazione Vocale",
+      "contenuto": "Incontro obbligatorio per l'assegnazione dei brani di repertorio per il primo semestre. Si prega di verificare la propria cartella su Drive.",
+      "destinatari": "Allievi del 1° Anno",
+      "autore": "Coordinamento Canto",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_9",
+      "data": "05/07/2026",
+      "titolo": "Syllabus Recitazione - Aggiornato",
+      "contenuto": "È stato pubblicato il syllabus dettagliato con i testi teatrali di riferimento per il corso di Recitazione del Prof. Rossi. Fotocopie disponibili in segreteria.",
+      "destinatari": "Allievi del 2° Anno",
+      "autore": "Prof. Rossi (Recitazione)",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_10",
+      "data": "02/07/2026",
+      "titolo": "Regolamento Esami e Frequenza",
+      "contenuto": "Si ricorda che per accedere alle sessioni d'esame è necessaria la frequenza di almeno l'80% delle ore complessive di ciascuna materia. Controllare le proprie presenze.",
+      "destinatari": "Tutti gli Studenti",
+      "autore": "Direzione BSMT",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_11",
+      "data": "28/06/2026",
+      "titolo": "Dispense di Storia del Musical",
+      "contenuto": "Le dispense relative al modulo del primo Novecento sono state caricate nella sezione didattica. Gli studenti sono pregati di stamparle o scaricarle prima del modulo.",
+      "destinatari": "Tutti gli Studenti",
+      "autore": "Docente Storia del Musical",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_12",
+      "data": "25/06/2026",
+      "titolo": "Esercitazioni di Solfeggio e Teoria",
+      "contenuto": "Il docente di Teoria Musicale terrà delle ore di recupero e tutorato pomeridiane per tutti gli studenti che necessitano di chiarimenti sul solfeggio ritmico.",
+      "destinatari": "Interessati",
+      "autore": "Prof. Teoria Musicale",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_13",
+      "data": "20/06/2026",
+      "titolo": "Pianificazione Esami di Canto Individuale",
+      "contenuto": "Sono aperte le liste di prenotazione per gli esami di canto individuale del modulo estivo. Scegliere la propria fascia oraria sui fogli affissi in bacheca fisica.",
+      "destinatari": "Allievi di Canto",
+      "autore": "Segreteria Didattica",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_14",
+      "data": "15/06/2026",
+      "titolo": "Laboratorio Scrittura Creativa e Libretto",
+      "contenuto": "Inizio del laboratorio facoltativo sulla scrittura di libretti e adattamenti in italiano per il musical. Iscrizioni via email entro fine settimana.",
+      "destinatari": "Allievi del 3° Anno",
+      "autore": "Coordinatore Didattico",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_15",
+      "data": "10/06/2026",
+      "titolo": "Verifica Intermedia di Danza Classica",
+      "contenuto": "La verifica tecnica di fine modulo per la classe di danza classica si terrà in Aula 1. Abbigliamento regolamentare richiesto.",
+      "destinatari": "Allievi del 1° Anno",
+      "autore": "Docente Danza Classica",
+      "urgente": true,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_16",
+      "data": "05/06/2026",
+      "titolo": "Seminario di Anatomia per Danzatori",
+      "contenuto": "Un fisioterapista specializzato terrà una lezione speciale di prevenzione infortuni e postura per i performer di musical. Presenza caldamente consigliata.",
+      "destinatari": "Tutti gli Studenti",
+      "autore": "Ufficio Didattico",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_17",
+      "data": "01/06/2026",
+      "titolo": "Incontro Orientamento Professionale",
+      "contenuto": "Incontro informativo sul mercato del lavoro teatrale in Italia, contratti e agenzie di spettacolo. Consigli pratici per la preparazione del curriculum.",
+      "destinatari": "Allievi del 3° Anno",
+      "autore": "Direzione BSMT",
+      "urgente": false,
+      "categoria": "Didattica"
+    },
+    {
+      "id": "ann_18",
+      "data": "25/05/2026",
+      "titolo": "Scadenza Consegna Schede di Valutazione",
+      "contenuto": "I docenti sono invitati a consegnare le schede di valutazione intermedie del mese di Maggio alla segreteria didattica entro e non oltre la fine della settimana.",
+      "destinatari": "Docenti",
+      "autore": "Segreteria Didattica",
+      "urgente": false,
+      "categoria": "Didattica"
+    }
+  ],
+  "chatMessages": [
+    {
+      "id": "msg_1",
+      "mittente": "elena.bianchi@bsmt.it",
+      "nome": "Prof.ssa Elena Bianchi",
+      "ruolo": "Docente",
+      "orario": "09:15",
+      "testo": "Buongiorno a tutti, ricordo che le lezioni iniziano regolarmente il 14 settembre 2026. Prepariamo le scarpette!",
+      "approvato": true,
+      "motivoRejection": "",
+      "canale": "Docente"
+    },
+    {
+      "id": "msg_2",
+      "mittente": "studente.musical@bsmt.it",
+      "nome": "Marco Verdi (1° Anno)",
+      "ruolo": "Allievo",
+      "orario": "10:30",
+      "testo": "Scusate ma l'Aula 4 ha il pianoforte? E possiamo fare danza classica lì dentro?",
+      "approvato": true,
+      "motivoRejection": "",
+      "canale": "1°A"
+    },
+    {
+      "id": "msg_3",
+      "mittente": "segreteria@bsmt.it",
+      "nome": "Segreteria BSMT",
+      "ruolo": "Segreteria",
+      "orario": "10:45",
+      "testo": "Ciao Marco! Sì, tutte e 6 le aule hanno il pianoforte. Però l'Aula 4 è specifica per Tip Tap e non è idonea per danza classica.",
+      "approvato": true,
+      "motivoRejection": "",
+      "canale": "1°A"
+    }
+  ],
+  "detectedModifications": [
+    {
+      "id": "mod_1",
+      "dataRilevamento": "14/07/2026",
+      "docente": "Prof.ssa Elena Bianchi",
+      "materia": "Danza Classica",
+      "dataOraVecchia": "Giovedì ore 09:00",
+      "dataOraNuova": "Giovedì ore 11:30",
+      "aula": "Aula 2",
+      "messaggioOriginale": "Sposto la lezione di classica di giovedì dalle 9 a dopo, facciamo alle 11:30 in Aula 2.",
+      "applicata": false
+    }
+  ],
+  "dateChiave": [
+    {
+      "id": "kc_1",
+      "titolo": "Lezioni Regolari",
+      "periodo": "14 Settembre 2026 — 31 Maggio 2027",
+      "nota": "Durata lezioni: 26 settimane totali",
+      "tipo": "chiave"
+    },
+    {
+      "id": "kc_2",
+      "titolo": "Orario Apertura Sede",
+      "periodo": "Lunedì — Sabato | 08:30 — 20:00",
+      "nota": "Pausa pranzo obbligatoria studenti: 50 min/1 ora",
+      "tipo": "chiave"
+    },
+    {
+      "id": "kc_3",
+      "titolo": "Sessione d'Esame",
+      "periodo": "27 Aprile 2027 — 07 Maggio 2027",
+      "nota": "Verifiche finali pratiche e teoriche",
+      "tipo": "chiave"
+    },
+    {
+      "id": "kc_4",
+      "titolo": "Prove & Spettacolo Finale",
+      "periodo": "10 Maggio 2027 — 27 Giugno 2027",
+      "nota": "Periodo interamente dedicato all'allestimento",
+      "tipo": "chiave"
+    },
+    {
+      "id": "kc_5",
+      "titolo": "🎄 Vacanze di Natale",
+      "periodo": "23 Dicembre 2026 — 07 Gennaio 2027",
+      "nota": "Istituti e aule chiuse per festività",
+      "tipo": "vacanza"
+    },
+    {
+      "id": "kc_6",
+      "titolo": "🐣 Vacanze di Pasqua",
+      "periodo": "25 Marzo 2027 — 31 Marzo 2027",
+      "nota": "Istituti e aule chiuse",
+      "tipo": "vacanza"
+    },
+    {
+      "id": "kc_7",
+      "titolo": "Stop Didattico Autunnale",
+      "periodo": "25 Ottobre 2026 — 30 Ottobre 2026",
+      "nota": "Sospensione lezioni regolari",
+      "tipo": "stop"
+    },
+    {
+      "id": "kc_8",
+      "titolo": "Stop Didattico Invernale",
+      "periodo": "15 Febbraio 2027 — 20 Febbraio 2027",
+      "nota": "Sospensione lezioni regolari",
+      "tipo": "stop"
+    }
+  ]
+}
